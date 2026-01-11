@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scratch - Imagine, Program, Share</title>
+    <!-- Blockly Core -->
+    <script src="https://unpkg.com/blockly/blockly.min.js"></script>
+    <script src="https://unpkg.com/blockly/javascript_compressed"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <style>
+        body { overflow: hidden; transition: background-color 0.3s; }
+        #tab-content { flex: 1; position: relative; overflow: hidden; }
+        #blocklyDiv { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
+        
+        .tab-btn {
+            padding: 8px 20px;
+            font-weight: 600;
+            font-size: 13px;
+            border-radius: 10px 10px 0 0;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            margin-right: 4px;
+        }
+        .tab-active {
+            background-color: white;
+            color: #4d97ff;
+            border-color: #cbd5e1 #cbd5e1 white;
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.05);
+        }
+        .dark .tab-active {
+            background-color: #1e293b;
+            color: #38bdf8;
+            border-color: #334155 #334155 #1e293b;
+        }
+        .tab-inactive {
+            background-color: #f1f5f9;
+            color: #575e75;
+            border-color: transparent;
+        }
+        .dark .tab-inactive {
+            background-color: #0f172a;
+            color: #94a3b8;
+        }
+
+        #stage {
+            width: 400px;
+            height: 300px;
+            background-color: white;
+            border: 2px solid #cbd5e1;
+            border-radius: 0.5rem;
+            position: relative;
+            overflow: hidden;
+            background-image: linear-gradient(to right, #f1f5f9 1px, transparent 1px), linear-gradient(to bottom, #f1f5f9 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .dark #stage {
+            background-color: #334155;
+            border-color: #475569;
+            background-image: linear-gradient(to right, #1e293b 1px, transparent 1px), linear-gradient(to bottom, #1e293b 1px, transparent 1px);
+        }
+
+        #sprite {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.2s ease-out, left 0.2s ease-out, top 0.2s ease-out;
+            z-index: 10;
+            transform-origin: center;
+        }
+
+        #sprite img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        #speech-bubble {
+            position: absolute;
+            background: white;
+            border: 2px solid #575e75;
+            border-radius: 12px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: bold;
+            bottom: 85px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: none;
+            box-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+            white-space: nowrap;
+            color: black;
+        }
+
+        .hidden-panel { display: none !important; }
+
+        .sound-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            background: #f8fafc;
+        }
+        .dark .sound-card {
+            background: #0f172a;
+            border-color: #334155;
+        }
+        .effect-btn {
+            padding: 10px;
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #575e75;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        .dark .effect-btn {
+            background: #1e293b;
+            border-color: #334155;
+            color: #94a3b8;
+        }
+        .effect-btn:hover { background: #eff6ff; border-color: #4d97ff; color: #4d97ff; }
+        .effect-btn.active { background: #4d97ff; color: white; border-color: #2563eb; }
+
+        #paint-canvas {
+            border: 1px solid #cbd5e1;
+            background-color: white;
+            cursor: crosshair;
+            touch-action: none;
+        }
+        .paint-tool {
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background: white;
+        }
+        .dark .paint-tool {
+            background: #334155;
+            border-color: #475569;
+        }
+        .paint-tool:hover { background: #f1f5f9; }
+        .paint-tool.active { border: 2px solid #4d97ff; background: #eff6ff; }
+
+        input[type="range"] {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 font-sans transition-colors duration-300">
+
+    <header class="bg-[#4d97ff] dark:bg-[#2563eb] h-16 px-6 flex justify-between items-center shadow-md relative z-20">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center">
+                <svg viewBox="0 0 100 100" class="w-8 h-8"><path fill="#FFAB19" d="M50 10c-22 0-40 18-40 40s18 40 40 40 40-18 40-40-18-40-40-40z"/><path fill="#FFF" d="M45 40c-2 0-4 2-4 4s2 4 4 4 4-2 4-4-2-4-4-4zm10 0c-2 0-4 2-4 4s2 4 4 4 4-2 4-4-2-4-4-4z"/><circle cx="44" cy="44" r="1" fill="#000"/><circle cx="54" cy="44" r="1" fill="#000"/></svg>
+            </div>
+            <h1 class="text-xl font-black text-white italic tracking-tighter uppercase">Scratch JS</h1>
+        </div>
+        <div class="flex items-center gap-3">
+            <button onclick="toggleDarkMode()" id="theme-toggle" class="p-2 bg-blue-600 dark:bg-blue-400 rounded-full text-white dark:text-slate-900 transition-all hover:scale-110" title="Cambiar tema">
+                <span id="theme-icon">🌙</span>
+            </button>
+            <button onclick="runCode()" class="bg-[#4cb944] hover:bg-[#3e9a37] text-white px-6 py-2 rounded-full font-bold shadow-md active:scale-95 transition-all">🚩 Ir</button>
+            <button onclick="resetStage()" class="bg-[#ff4c4c] hover:bg-[#e63939] text-white px-6 py-2 rounded-full font-bold shadow-md active:scale-95 transition-all">🛑 Parar</button>
+        </div>
+    </header>
+
+    <main class="flex h-[calc(100vh-64px)]">
+        <div class="flex-1 flex flex-col bg-white dark:bg-slate-800 overflow-hidden border-r border-slate-200 dark:border-slate-700">
+            <div class="bg-[#f8fafc] dark:bg-slate-900 px-4 pt-3 flex border-b border-slate-200 dark:border-slate-700">
+                <button onclick="switchTab('code')" id="btn-code" class="tab-btn tab-active">Código</button>
+                <button onclick="switchTab('costumes')" id="btn-costumes" class="tab-btn tab-inactive">Disfraces</button>
+                <button onclick="switchTab('sounds')" id="btn-sounds" class="tab-btn tab-inactive">Sonidos</button>
+            </div>
+
+            <div id="tab-content">
+                <div id="panel-code" class="absolute inset-0">
+                    <div id="blocklyDiv"></div>
+                </div>
+
+                <div id="panel-costumes" class="hidden-panel absolute inset-0 bg-white dark:bg-slate-800 p-6 overflow-y-auto">
+                    <h2 class="text-lg font-bold text-slate-700 dark:text-slate-200 mb-4 uppercase tracking-tight">Editor de Disfraces</h2>
+                    <div class="flex gap-6 h-[400px]">
+                        <div class="w-16 flex flex-col gap-3">
+                            <input type="color" id="paint-color" value="#FFAB19" class="w-full h-10 rounded cursor-pointer border-none p-0">
+                            <button onclick="setPaintTool('brush')" id="tool-brush" class="paint-tool active" title="Pincel">🖌️</button>
+                            <button onclick="setPaintTool('eraser')" id="tool-eraser" class="paint-tool" title="Goma">🧽</button>
+                            <button onclick="drawDefaultCat()" class="paint-tool" title="Restaurar Gato">🐱</button>
+                            <button onclick="clearPaintCanvas()" class="paint-tool" title="Borrar todo">🗑️</button>
+                            <div class="mt-auto flex flex-col items-center">
+                                <span class="text-[9px] font-bold text-slate-400 mb-1">TAMAÑO</span>
+                                <input type="range" id="brush-size" min="1" max="50" value="5" class="w-12 rotate-[-90deg] mt-6">
+                            </div>
+                        </div>
+                        <div class="flex-1 flex flex-col bg-slate-100 dark:bg-slate-900 rounded-xl p-4 items-center justify-center relative">
+                            <canvas id="paint-canvas" width="400" height="300" class="shadow-sm rounded-lg"></canvas>
+                        </div>
+                        <div class="w-32 flex flex-col gap-2">
+                             <div class="border-2 border-[#4d97ff] rounded-xl p-2 bg-blue-50 dark:bg-slate-700 shadow-sm text-center">
+                                <div class="w-full aspect-square bg-white dark:bg-slate-600 rounded-lg flex items-center justify-center mb-1 overflow-hidden">
+                                     <img id="costume-preview" src="" class="max-w-full max-h-full">
+                                </div>
+                                <p class="text-[10px] font-bold text-slate-600 dark:text-slate-300">disfraz1</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="panel-sounds" class="hidden-panel absolute inset-0 bg-white dark:bg-slate-800 p-6 overflow-y-auto">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-lg font-bold text-slate-700 dark:text-slate-200 font-mono tracking-tight uppercase">Editor de Sonido</h2>
+                        <div class="flex gap-2">
+                            <button onclick="document.getElementById('audio-upload').click()" class="bg-blue-50 dark:bg-slate-700 text-[#4d97ff] px-4 py-2 rounded-lg text-[10px] font-black hover:bg-blue-100 dark:hover:bg-slate-600 transition-all border border-blue-200 dark:border-slate-600 uppercase">Importar Audio</button>
+                            <input type="file" id="audio-upload" accept="audio/*" class="hidden" onchange="importAudio(event)">
+                            <button onclick="exportSound()" class="bg-green-50 dark:bg-slate-700 text-green-600 px-4 py-2 rounded-lg text-[10px] font-black hover:bg-green-100 dark:hover:bg-slate-600 transition-all border border-green-200 dark:border-slate-600 uppercase tracking-tighter">Exportar Audio</button>
+                        </div>
+                    </div>
+                    
+                    <div class="sound-card space-y-6">
+                        <div class="flex items-center gap-8">
+                            <div class="flex gap-2">
+                                <button onclick="handlePlaySound()" id="play-sound-btn" class="group relative w-20 h-20 bg-[#cf63cf] hover:bg-[#b54eb5] text-white rounded-full flex items-center justify-center shadow-lg active:scale-90 transition-all">
+                                    <span class="text-3xl ml-1" id="play-icon">▶</span>
+                                </button>
+                                <button onclick="togglePause()" id="pause-sound-btn" class="group relative w-20 h-20 bg-[#cf63cf] hover:bg-[#b54eb5] text-white rounded-full flex items-center justify-center shadow-lg active:scale-90 transition-all opacity-50 cursor-not-allowed" disabled>
+                                    <span class="text-3xl" id="pause-icon">⏸</span>
+                                </button>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex justify-between items-end mb-2">
+                                    <h3 id="sound-name" class="font-black text-2xl text-[#cf63cf]">Pop</h3>
+                                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Audio Activo</span>
+                                </div>
+                                <div class="h-12 bg-slate-200/50 dark:bg-slate-700/50 rounded-md flex items-center px-2 gap-[2px]">
+                                    <div class="w-1 h-4 bg-[#cf63cf] rounded-full"></div>
+                                    <div class="w-1 h-8 bg-[#cf63cf] rounded-full"></div>
+                                    <div class="w-1 h-10 bg-[#cf63cf] rounded-full"></div>
+                                    <div class="w-1 h-6 bg-[#cf63cf] rounded-full"></div>
+                                    <div class="w-1 h-9 bg-[#cf63cf] rounded-full"></div>
+                                    <div class="w-1 h-4 bg-[#cf63cf] rounded-full"></div>
+                                    <div class="w-1 h-7 bg-[#cf63cf] rounded-full"></div>
+                                    <div class="w-1 h-10 bg-[#cf63cf] rounded-full"></div>
+                                    <div class="w-1 h-5 bg-[#cf63cf] rounded-full"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
+                            <button onclick="toggleEffect('robot')" id="eff-robot" class="effect-btn">
+                                <span class="text-2xl">🤖</span> <span>ROBOT</span>
+                            </button>
+                            <button onclick="toggleEffect('echo')" id="eff-echo" class="effect-btn">
+                                <span class="text-2xl">🔁</span> <span>ECO</span>
+                            </button>
+                            <button onclick="toggleEffect('reverb')" id="eff-reverb" class="effect-btn">
+                                <span class="text-2xl">🏛️</span> <span>REVERB</span>
+                            </button>
+                            <button onclick="toggleEffect('distortion')" id="eff-distortion" class="effect-btn">
+                                <span class="text-2xl">🎸</span> <span>DISTORSIÓN</span>
+                            </button>
+                            <button onclick="adjustSpeed(1.5)" id="eff-fast" class="effect-btn">
+                                <span class="text-2xl">⚡</span> <span>RÁPIDO</span>
+                            </button>
+                            <button onclick="adjustSpeed(0.6)" id="eff-slow" class="effect-btn">
+                                <span class="text-2xl">🐢</span> <span>LENTO</span>
+                            </button>
+                        </div>
+
+                        <!-- Panel de Configuración de Reverb -->
+                        <div id="reverb-config" class="hidden bg-white dark:bg-slate-800 p-4 rounded-xl border border-blue-200 dark:border-slate-600 space-y-4">
+                            <h4 class="text-[10px] font-black text-blue-500 uppercase tracking-widest flex items-center gap-2">
+                                <span class="text-base">⚙️</span> Configuración de Reverb
+                            </h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="space-y-2">
+                                    <div class="flex justify-between text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">
+                                        <span>Mezcla Dry/Wet</span>
+                                        <span id="label-reverb-mix">50%</span>
+                                    </div>
+                                    <input type="range" id="reverb-mix" min="0" max="100" value="50" oninput="updateReverbParam('mix', this.value)" class="w-full accent-[#4d97ff]">
+                                </div>
+                                <div class="space-y-2">
+                                    <div class="flex justify-between text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">
+                                        <span>Tamaño Habitación (Máx 4s)</span>
+                                        <span id="label-reverb-size">50%</span>
+                                    </div>
+                                    <input type="range" id="reverb-size" min="0" max="100" value="50" oninput="updateReverbParam('size', this.value)" class="w-full accent-[#4d97ff]">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 md:grid-cols-6 gap-3 pt-4 border-t border-slate-100 dark:border-slate-700">
+                            <button onclick="toggleEffect('flanger')" id="eff-flanger" class="effect-btn">
+                                <span class="text-2xl">🌊</span> <span>FLANGER</span>
+                            </button>
+                            <button onclick="toggleEffect('stereo')" id="eff-stereo" class="effect-btn">
+                                <span class="text-2xl">↔️</span> <span>ESTÉREO</span>
+                            </button>
+                            <button onclick="toggleEffect('mono')" id="eff-mono" class="effect-btn">
+                                <span class="text-2xl">⏺️</span> <span>MONO</span>
+                            </button>
+                            <button onclick="toggleEffect('lowpass')" id="eff-lowpass" class="effect-btn">
+                                <span class="text-2xl">🔉</span> <span>LOW PASS</span>
+                            </button>
+                            <button onclick="toggleEffect('highpass')" id="eff-highpass" class="effect-btn">
+                                <span class="text-2xl">🔊</span> <span>HIGH PASS</span>
+                            </button>
+                            <button onclick="toggleEffect('reverse')" id="eff-reverse" class="effect-btn">
+                                <span class="text-2xl">◀️</span> <span>REVERSA</span>
+                            </button>
+                        </div>
+                        
+                        <div class="pt-4 border-t border-slate-100 dark:border-slate-700">
+                             <div class="effect-btn flex-row gap-4 p-2 w-full max-w-xs mx-auto">
+                                <div class="flex flex-col items-center">
+                                    <span class="text-[10px] font-bold">VOLUMEN</span>
+                                    <span id="vol-label" class="text-blue-500 text-xs">100%</span>
+                                </div>
+                                <input type="range" id="vol-slider" min="0" max="200" value="100" oninput="updateVolume(this.value)" class="flex-1 accent-[#4d97ff]">
+                            </div>
+                        </div>
+
+                        <div class="pt-6 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center">
+                            <button onclick="resetSoundSettings()" class="bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 px-4 py-2 rounded-lg text-[10px] font-black hover:bg-slate-200 dark:hover:bg-slate-600 transition-all uppercase tracking-widest">Limpiar todo</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-[450px] p-6 flex flex-col gap-4 bg-[#f0f0f0] dark:bg-slate-900 border-l border-slate-300 dark:border-slate-700 transition-colors">
+            <div class="flex justify-between items-center">
+                <span class="font-bold text-slate-500 dark:text-slate-400 text-[10px] uppercase tracking-widest">Escenario</span>
+                <span id="coords" class="text-[10px] font-mono text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 border dark:border-slate-700 px-2 py-1 rounded">x: 0, y: 0</span>
+            </div>
+            
+            <div id="stage" class="shadow-md mx-auto">
+                <div id="sprite" style="left: 160px; top: 110px;">
+                    <div id="speech-bubble">¡Hola!</div>
+                    <img id="stage-sprite-img" src="">
+                </div>
+            </div>
+
+            <div class="flex-1 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm overflow-hidden flex flex-col">
+                <h3 class="text-[10px] font-bold text-slate-400 mb-2 uppercase border-b dark:border-slate-700 pb-1">Consola</h3>
+                <div id="console" class="flex-1 text-[11px] font-mono text-slate-600 dark:text-slate-400 overflow-y-auto"></div>
+            </div>
+        </div>
+    </main>
+
+    <xml id="toolbox" style="display: none">
+        <category name="Movimiento" colour="#4C97FF">
+            <block type="move_steps"><value name="STEPS"><shadow type="math_number"><field name="NUM">10</field></shadow></value></block>
+            <block type="turn_right"><value name="ANGLE"><shadow type="math_number"><field name="NUM">15</field></shadow></value></block>
+        </category>
+        <category name="Apariencia" colour="#9966FF">
+            <block type="say_text"><value name="TEXT"><shadow type="text"><field name="TEXT">¡Hola!</field></shadow></value></block>
+        </category>
+        <category name="Sonidos" colour="#CF63CF">
+            <block type="play_pop"></block>
+        </category>
+        <category name="Eventos" colour="#FFD500">
+             <block type="event_when_flag_clicked"></block>
+        </category>
+        <category name="Control" colour="#FFAB19">
+            <block type="controls_repeat_ext"><value name="TIMES"><shadow type="math_number"><field name="NUM">10</field></shadow></value></block>
+        </category>
+        <category name="Variables" colour="#FF8C1A" custom="VARIABLE"></category>
+    </xml>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let soundSettings = { 
+            speed: 1.0, robot: false, echo: false, reverb: false, 
+            distortion: false, lowpass: false, highpass: false, 
+            reverse: false, volume: 1.0, flanger: false,
+            stereo: false, mono: false,
+            reverbMix: 0.5,
+            reverbSize: 0.5 
+        };
+        
+        let currentAudioBuffer = null;
+        let activeSource = null;
+        let isPaused = false;
+        let isDarkMode = false;
+
+        function toggleDarkMode() {
+            isDarkMode = !isDarkMode;
+            const html = document.documentElement;
+            const themeIcon = document.getElementById('theme-icon');
+            if (isDarkMode) {
+                html.classList.add('dark');
+                themeIcon.textContent = '☀️';
+                if (workspace) workspace.setTheme(Blockly.Themes.Dark);
+            } else {
+                html.classList.remove('dark');
+                themeIcon.textContent = '🌙';
+                if (workspace) workspace.setTheme(Blockly.Themes.Classic);
+            }
+        }
+
+        const paintCanvas = document.getElementById('paint-canvas');
+        const paintCtx = paintCanvas.getContext('2d');
+        let painting = false;
+        let currentTool = 'brush';
+
+        function initPaint() {
+            paintCtx.lineCap = 'round';
+            paintCtx.lineJoin = 'round';
+            drawDefaultCat();
+            paintCanvas.addEventListener('mousedown', startPosition);
+            paintCanvas.addEventListener('mouseup', finishedPosition);
+            paintCanvas.addEventListener('mousemove', draw);
+        }
+
+        function setPaintTool(tool) {
+            currentTool = tool;
+            document.getElementById('tool-brush').classList.toggle('active', tool === 'brush');
+            document.getElementById('tool-eraser').classList.toggle('active', tool === 'eraser');
+        }
+
+        function clearPaintCanvas() {
+            paintCtx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
+            updateSpriteFromCanvas();
+        }
+
+        function drawDefaultCat() {
+            paintCtx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
+            const centerX = 200, centerY = 150;
+            paintCtx.strokeStyle = 'black'; paintCtx.lineWidth = 3; paintCtx.fillStyle = '#FFAB19';
+            paintCtx.beginPath(); paintCtx.moveTo(centerX - 35, centerY - 25); paintCtx.lineTo(centerX - 45, centerY - 60); paintCtx.lineTo(centerX - 10, centerY - 35); paintCtx.fill(); paintCtx.stroke();
+            paintCtx.beginPath(); paintCtx.moveTo(centerX + 35, centerY - 25); paintCtx.lineTo(centerX + 45, centerY - 60); paintCtx.lineTo(centerX + 10, centerY - 35); paintCtx.fill(); paintCtx.stroke();
+            paintCtx.beginPath(); paintCtx.ellipse(centerX, centerY, 50, 40, 0, 0, Math.PI * 2); paintCtx.fill(); paintCtx.stroke();
+            paintCtx.fillStyle = 'white'; paintCtx.beginPath(); paintCtx.ellipse(centerX - 18, centerY - 10, 12, 15, 0, 0, Math.PI * 2); paintCtx.fill(); paintCtx.stroke();
+            paintCtx.beginPath(); paintCtx.ellipse(centerX + 18, centerY - 10, 12, 15, 0, 0, Math.PI * 2); paintCtx.fill(); paintCtx.stroke();
+            paintCtx.fillStyle = 'black'; paintCtx.beginPath(); paintCtx.arc(centerX - 18, centerY - 10, 4, 0, Math.PI * 2); paintCtx.fill();
+            paintCtx.beginPath(); paintCtx.arc(centerX + 18, centerY - 10, 4, 0, Math.PI * 2); paintCtx.fill();
+            paintCtx.beginPath(); paintCtx.arc(centerX, centerY + 5, 5, 0, Math.PI * 2); paintCtx.fill();
+            paintCtx.beginPath(); paintCtx.arc(centerX - 8, centerY + 10, 8, 0, Math.PI, false); paintCtx.stroke();
+            paintCtx.beginPath(); paintCtx.arc(centerX + 8, centerY + 10, 8, 0, Math.PI, false); paintCtx.stroke();
+            updateSpriteFromCanvas();
+        }
+
+        function startPosition(e) { painting = true; draw(e); }
+        function finishedPosition() { painting = false; paintCtx.beginPath(); updateSpriteFromCanvas(); }
+        function draw(e) {
+            if (!painting) return;
+            const rect = paintCanvas.getBoundingClientRect();
+            const x = (e.clientX || e.pageX) - rect.left;
+            const y = (e.clientY || e.pageY) - rect.top;
+            paintCtx.lineWidth = document.getElementById('brush-size').value;
+            if (currentTool === 'eraser') paintCtx.globalCompositeOperation = 'destination-out';
+            else { paintCtx.globalCompositeOperation = 'source-over'; paintCtx.strokeStyle = document.getElementById('paint-color').value; }
+            paintCtx.lineTo(x, y); paintCtx.stroke(); paintCtx.beginPath(); paintCtx.moveTo(x, y);
+        }
+
+        function updateSpriteFromCanvas() {
+            const dataUrl = paintCanvas.toDataURL();
+            document.getElementById('costume-preview').src = dataUrl;
+            document.getElementById('stage-sprite-img').src = dataUrl;
+        }
+
+        async function generatePopBuffer() {
+            const duration = 0.5, sampleRate = audioCtx.sampleRate, frameCount = sampleRate * duration;
+            const buffer = audioCtx.createBuffer(1, frameCount, sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < frameCount; i++) {
+                const t = i / sampleRate;
+                const freq = 400 + (Math.exp(t * 10) / Math.exp(5)) * 400;
+                data[i] = Math.sin(2 * Math.PI * freq * t) * (1 - t / duration);
+            }
+            return buffer;
+        }
+
+        async function importAudio(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                currentAudioBuffer = await audioCtx.decodeAudioData(e.target.result);
+                document.getElementById('sound-name').textContent = file.name;
+                log(`Audio importado: ${file.name}`);
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function makeDistortionCurve(amount) {
+            const k = amount, n_samples = 44100, curve = new Float32Array(n_samples), deg = Math.PI / 180;
+            for (let i = 0; i < n_samples; ++i) {
+                const x = i * 2 / n_samples - 1;
+                curve[i] = (3 + k) * x * 20 * deg / (Math.PI + k * Math.abs(x));
+            }
+            return curve;
+        }
+
+        function createImpulseResponse(ctx, sizePercent) {
+            const sampleRate = ctx.sampleRate;
+            const duration = 0.01 + (sizePercent * 3.99); 
+            const length = Math.floor(sampleRate * duration);
+            const impulse = ctx.createBuffer(2, length, sampleRate);
+            for (let channel = 0; channel < 2; channel++) {
+                const channelData = impulse.getChannelData(channel);
+                for (let i = 0; i < length; i++) {
+                    channelData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2.5);
+                }
+            }
+            return impulse;
+        }
+
+        function handlePlaySound() { if (activeSource) stopSound(); else playPop(); }
+
+        function togglePause() {
+            if (!activeSource) return;
+            if (audioCtx.state === 'running') audioCtx.suspend().then(() => { isPaused = true; document.getElementById('pause-icon').classList.add('text-yellow-400'); });
+            else audioCtx.resume().then(() => { isPaused = false; document.getElementById('pause-icon').classList.remove('text-yellow-400'); });
+        }
+
+        function stopSound() {
+            if (activeSource) { try { activeSource.stop(); } catch(e) {} activeSource = null; }
+            document.getElementById('play-icon').textContent = '▶';
+            document.getElementById('pause-sound-btn').disabled = true;
+            document.getElementById('pause-sound-btn').classList.add('opacity-50');
+            isPaused = false;
+        }
+
+        function setupEffectChain(ctx, sourceNode, settings, bufferDuration) {
+            let lastNode = sourceNode;
+            
+            // Gain (Volumen)
+            const masterGain = ctx.createGain();
+            masterGain.gain.value = settings.volume;
+            lastNode.connect(masterGain);
+            lastNode = masterGain;
+
+            // Robot (Ring Modulation)
+            if (settings.robot) {
+                const osc = ctx.createOscillator(); osc.type = 'sawtooth'; osc.frequency.value = 50; 
+                const ringMod = ctx.createGain(); ringMod.gain.value = 0;
+                osc.connect(ringMod.gain); lastNode.connect(ringMod); osc.start(0);
+                osc.stop(ctx.currentTime + bufferDuration + 1); lastNode = ringMod;
+            }
+
+            // Flanger
+            if (settings.flanger) {
+                const delay = ctx.createDelay(); delay.delayTime.value = 0.003;
+                const fb = ctx.createGain(); fb.gain.value = 0.5;
+                const lfo = ctx.createOscillator(); lfo.frequency.value = 0.25;
+                const lfoDepth = ctx.createGain(); lfoDepth.gain.value = 0.002;
+                lfo.connect(lfoDepth); lfoDepth.connect(delay.delayTime);
+                lastNode.connect(delay); delay.connect(fb); fb.connect(delay);
+                const merge = ctx.createGain(); lastNode.connect(merge); delay.connect(merge);
+                lfo.start(0); lastNode = merge;
+            }
+
+            // Mono / Stereo Logic
+            if (settings.mono) {
+                // Forzamos mono mezclando canales
+                const merger = ctx.createChannelMerger(2);
+                const gainMono = ctx.createGain();
+                gainMono.gain.value = 0.7; // Evitar clipping al sumar canales
+                lastNode.connect(gainMono);
+                // Conectamos la misma señal a ambos canales del merger
+                gainMono.connect(merger, 0, 0); 
+                gainMono.connect(merger, 0, 1);
+                lastNode = merger;
+            } else if (settings.stereo) {
+                // Efecto de ensanchamiento estéreo simple
+                const splitter = ctx.createChannelSplitter(2); 
+                const merger = ctx.createChannelMerger(2);
+                const delay = ctx.createDelay(); delay.delayTime.value = 0.020;
+                lastNode.connect(splitter);
+                splitter.connect(merger, 0, 0); // L -> L
+                splitter.connect(delay, 0); delay.connect(merger, 0, 1); // L delayed -> R
+                lastNode = merger;
+            }
+
+            // Filtros y distorsión
+            if (settings.lowpass) { const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 800; lastNode.connect(lp); lastNode = lp; }
+            if (settings.highpass) { const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2000; lastNode.connect(hp); lastNode = hp; }
+            if (settings.distortion) { const ws = ctx.createWaveShaper(); ws.curve = makeDistortionCurve(400); lastNode.connect(ws); lastNode = ws; }
+            
+            // Echo
+            if (settings.echo) { 
+                const d = ctx.createDelay(); d.delayTime.value = 0.25; 
+                const g = ctx.createGain(); g.gain.value = 0.4; 
+                lastNode.connect(d); d.connect(g); g.connect(d); g.connect(ctx.destination); 
+            }
+
+            // Reverb
+            if (settings.reverb) {
+                const dry = ctx.createGain(); const wet = ctx.createGain(); const conv = ctx.createConvolver();
+                dry.gain.value = 1 - settings.reverbMix; wet.gain.value = settings.reverbMix;
+                conv.buffer = createImpulseResponse(ctx, settings.reverbSize);
+                lastNode.connect(dry); dry.connect(ctx.destination);
+                lastNode.connect(conv); conv.connect(wet); wet.connect(ctx.destination);
+            } else {
+                lastNode.connect(ctx.destination);
+            }
+        }
+
+        async function playPop() {
+            if (audioCtx.state === 'suspended') await audioCtx.resume();
+            if (!currentAudioBuffer) currentAudioBuffer = await generatePopBuffer();
+            let b = currentAudioBuffer;
+            const tb = audioCtx.createBuffer(b.numberOfChannels, b.length, b.sampleRate);
+            for (let i = 0; i < b.numberOfChannels; i++) {
+                const data = tb.getChannelData(i); data.set(b.getChannelData(i));
+                if (soundSettings.reverse) Array.prototype.reverse.call(data);
+            }
+            const source = audioCtx.createBufferSource(); source.buffer = tb; source.playbackRate.value = soundSettings.speed;
+            activeSource = source;
+            setupEffectChain(audioCtx, source, soundSettings, tb.duration / soundSettings.speed);
+            source.onended = () => { if (activeSource === source) stopSound(); };
+            document.getElementById('pause-sound-btn').disabled = false;
+            document.getElementById('pause-sound-btn').classList.remove('opacity-50');
+            document.getElementById('play-icon').textContent = '⏹';
+            source.start();
+        }
+
+        async function exportSound() {
+            if (!currentAudioBuffer) currentAudioBuffer = await generatePopBuffer();
+            const reverbTail = soundSettings.reverb ? (0.01 + soundSettings.reverbSize * 3.99) : 0;
+            const dur = (currentAudioBuffer.duration / soundSettings.speed) + reverbTail + 0.5;
+            
+            const oCtx = new OfflineAudioContext(2, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+            const s = oCtx.createBufferSource(); s.buffer = currentAudioBuffer; s.playbackRate.value = soundSettings.speed;
+            setupEffectChain(oCtx, s, soundSettings, currentAudioBuffer.duration / soundSettings.speed);
+            s.start(0);
+            const rendered = await oCtx.startRendering();
+            const a = document.createElement('a'); a.href = URL.createObjectURL(bufferToWav(rendered)); a.download = `audio.wav`; a.click();
+        }
+
+        function bufferToWav(buffer) {
+            const numOfChan = buffer.numberOfChannels, length = buffer.length * numOfChan * 2 + 44;
+            const out = new ArrayBuffer(length), view = new DataView(out), chanData = [];
+            let off = 0, pos = 0;
+            const writeS = (s) => { for(let i=0; i<s.length; i++) view.setUint8(off+i, s.charCodeAt(i)); off+=s.length; };
+            writeS('RIFF'); view.setUint32(off, length-8, true); off+=4;
+            writeS('WAVE'); writeS('fmt '); view.setUint32(off, 16, true); off+=4;
+            view.setUint16(off, 1, true); off+=2; view.setUint16(off, numOfChan, true); off+=2;
+            view.setUint32(off, buffer.sampleRate, true); off+=4; view.setUint32(off, buffer.sampleRate*2*numOfChan, true); off+=4;
+            view.setUint16(off, numOfChan*2, true); off+=2; view.setUint16(off, 16, true); off+=2;
+            writeS('data'); view.setUint32(off, length-off-4, true); off+=4;
+            for(let i=0; i<numOfChan; i++) chanData.push(buffer.getChannelData(i));
+            while(pos < buffer.length) {
+                for(let i=0; i<numOfChan; i++) {
+                    let s = Math.max(-1, Math.min(1, chanData[i][pos]));
+                    view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true); off+=2;
+                }
+                pos++;
+            }
+            return new Blob([out], { type: 'audio/wav' });
+        }
+
+        function toggleEffect(eff) { 
+            soundSettings[eff] = !soundSettings[eff]; 
+            
+            // Incompatibilidad mutuamente excluyente entre Mono y Estéreo
+            if (eff === 'mono' && soundSettings.mono) {
+                soundSettings.stereo = false;
+                document.getElementById('eff-stereo').classList.remove('active');
+            }
+            if (eff === 'stereo' && soundSettings.stereo) {
+                soundSettings.mono = false;
+                document.getElementById('eff-mono').classList.remove('active');
+            }
+
+            document.getElementById(`eff-${eff}`).classList.toggle('active', soundSettings[eff]); 
+            if (eff === 'reverb') document.getElementById('reverb-config').classList.toggle('hidden', !soundSettings.reverb);
+        }
+
+        function updateReverbParam(param, value) {
+            const val = value / 100;
+            if (param === 'mix') { soundSettings.reverbMix = val; document.getElementById('label-reverb-mix').textContent = value + '%'; }
+            else if (param === 'size') { soundSettings.reverbSize = val; document.getElementById('label-reverb-size').textContent = value + '%'; }
+        }
+
+        function updateVolume(val) { soundSettings.volume = val/100; document.getElementById('vol-label').textContent = `${val}%`; }
+        function adjustSpeed(s) { soundSettings.speed = s; document.getElementById('eff-fast').classList.toggle('active', s>1); document.getElementById('eff-slow').classList.toggle('active', s<1); }
+        
+        function resetSoundSettings() {
+            soundSettings = { speed:1, robot:false, echo:false, reverb:false, distortion:false, lowpass:false, highpass:false, reverse:false, volume:1, flanger:false, stereo:false, mono:false, reverbMix: 0.5, reverbSize: 0.5 };
+            document.querySelectorAll('.effect-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('reverb-config').classList.add('hidden');
+            document.getElementById('vol-slider').value = 100;
+            document.getElementById('vol-label').textContent = '100%';
+            document.getElementById('reverb-mix').value = 50;
+            document.getElementById('reverb-size').value = 50;
+            document.getElementById('label-reverb-mix').textContent = '50%';
+            document.getElementById('label-reverb-size').textContent = '50%';
+        }
+
+        function switchTab(tab) {
+            ['panel-code', 'panel-costumes', 'panel-sounds'].forEach(p => document.getElementById(p).classList.add('hidden-panel'));
+            ['btn-code', 'btn-costumes', 'btn-sounds'].forEach(b => document.getElementById(b).classList.replace('tab-active', 'tab-inactive'));
+            document.getElementById(`panel-${tab}`).classList.remove('hidden-panel');
+            document.getElementById(`btn-${tab}`).classList.replace('tab-inactive', 'tab-active');
+            if(tab === 'code') setTimeout(() => Blockly.svgResize(workspace), 50);
+        }
+
+        Blockly.Blocks['event_when_flag_clicked'] = { init: function() { this.appendDummyInput().appendField("al hacer clic en 🚩"); this.setNextStatement(true); this.setColour("#FFD500"); } };
+        javascript.javascriptGenerator.forBlock['event_when_flag_clicked'] = () => "";
+        Blockly.Blocks['play_pop'] = { init: function() { this.appendDummyInput().appendField("tocar sonido"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#CF63CF"); } };
+        javascript.javascriptGenerator.forBlock['play_pop'] = () => `await playPop(); await new Promise(r => setTimeout(r, 600));\n`;
+        Blockly.Blocks['say_text'] = { init: function() { this.appendValueInput("TEXT").appendField("decir"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#9966FF"); } };
+        javascript.javascriptGenerator.forBlock['say_text'] = (block) => { const text = javascript.javascriptGenerator.valueToCode(block, 'TEXT', javascript.javascriptGenerator.ORDER_ATOMIC) || "''"; return `document.getElementById('speech-bubble').textContent = ${text}; document.getElementById('speech-bubble').style.display='block';\n`; };
+        Blockly.Blocks['move_steps'] = { init: function() { this.appendValueInput("STEPS").appendField("mover"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#4C97FF"); } };
+        javascript.javascriptGenerator.forBlock['move_steps'] = (block) => { const steps = javascript.javascriptGenerator.valueToCode(block, 'STEPS', javascript.javascriptGenerator.ORDER_ATOMIC) || '0'; return `spriteState.x += ${steps}; updateUI(); await new Promise(r => setTimeout(r, 100));\n`; };
+        Blockly.Blocks['turn_right'] = { init: function() { this.appendValueInput("ANGLE").setCheck("Number").appendField("girar ↻"); this.appendDummyInput().appendField("grados"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#4C97FF"); } };
+        javascript.javascriptGenerator.forBlock['turn_right'] = (block) => { const angle = javascript.javascriptGenerator.valueToCode(block, 'ANGLE', javascript.javascriptGenerator.ORDER_ATOMIC) || '15'; return `spriteState.rotation += ${angle}; updateUI(); await new Promise(r => setTimeout(r, 100));\n`; };
+
+        const workspace = Blockly.inject('blocklyDiv', { toolbox: document.getElementById('toolbox') });
+        let spriteState = { x: 160, y: 110, rotation: 0 };
+        function updateUI() { const s = document.getElementById('sprite'); s.style.left = spriteState.x + 'px'; s.style.transform = `rotate(${spriteState.rotation}deg)`; document.getElementById('coords').textContent = `x: ${Math.round(spriteState.x-160)}, y: 0`; }
+        function log(m) { const c = document.getElementById('console'); c.innerHTML += `<div>> ${m}</div>`; c.scrollTop = c.scrollHeight; }
+        function resetStage() { spriteState = { x: 160, y: 110, rotation: 0 }; updateUI(); document.getElementById('speech-bubble').style.display='none'; }
+        async function runCode() { const code = `(async() => { try { ${javascript.javascriptGenerator.workspaceToCode(workspace)} } catch(e) { console.error(e); } })();`; eval(code); }
+
+        window.onload = () => { initPaint(); updateUI(); generatePopBuffer().then(b => currentAudioBuffer = b); };
+    </script>
+</body>
+</html>
