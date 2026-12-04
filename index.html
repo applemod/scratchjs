@@ -333,23 +333,23 @@
             <h1 class="text-xl font-black text-white italic tracking-tighter uppercase">Scratch JS</h1>
         </div>
         <div class="flex items-center gap-3">
-            <button onclick="document.getElementById('header-color-picker').click()" id="custom-color-toggle" class="p-2 rainbow-btn rounded-full text-white shadow-sm transition-all hover:scale-110" title="Color personalizado para la barra superior">
+            <button onclick="document.getElementById('header-color-picker').click()" id="custom-color-toggle" class="p-2 rainbow-btn rounded-full text-white shadow-sm transition-all hover:scale-110" title="Color personalizado">
                 <span>🌈</span>
             </button>
-            <button onclick="resetHeaderColor()" id="reset-header-color-toggle" class="p-2 bg-[#4d97ff] border border-white/60 rounded-full text-white shadow-sm transition-all hover:scale-110" title="Restaurar color azul predeterminado de la barra superior">
+            <button onclick="resetHeaderColor()" id="reset-header-color-toggle" class="p-2 bg-[#4d97ff] border border-white/60 rounded-full text-white shadow-sm transition-all hover:scale-110" title="Restablecer color al predeterminado">
                 <span>🔵</span>
             </button>
             <input type="color" id="header-color-picker" value="#4d97ff" oninput="setHeaderCustomColor(this.value)" class="hidden">
-            <button onclick="setTheme('ultra-light')" id="ultra-light-toggle" class="p-2 bg-white border border-slate-300 rounded-full text-slate-900 transition-all hover:scale-110" title="Modo ULTRA CLARO (#FFFFFF)">
+            <button onclick="setTheme('ultra-light')" id="ultra-light-toggle" class="p-2 bg-white border border-slate-300 rounded-full text-slate-900 transition-all hover:scale-110" title="MODO ULTRA CLARO">
                 <span>⬜</span>
             </button>
-            <button onclick="setTheme('light')" id="light-toggle" class="p-2 bg-yellow-400 rounded-full text-slate-900 transition-all hover:scale-110 ring-2 ring-white" title="Modo Claro">
+            <button onclick="setTheme('light')" id="light-toggle" class="p-2 bg-yellow-400 rounded-full text-slate-900 transition-all hover:scale-110 ring-2 ring-white" title="Modo claro">
                 <span>☀️</span>
             </button>
-            <button onclick="setTheme('dark')" id="dark-toggle" class="p-2 bg-slate-800 rounded-full text-white transition-all hover:scale-110" title="Modo Oscuro Tradicional">
+            <button onclick="setTheme('dark')" id="dark-toggle" class="p-2 bg-slate-800 rounded-full text-white transition-all hover:scale-110" title="Modo oscuro">
                 <span>🌙</span>
             </button>
-            <button onclick="setTheme('amoled')" id="amoled-toggle" class="p-2 bg-neutral-950 border border-neutral-700 rounded-full text-white transition-all hover:scale-110" title="Modo AMOLED (#000000)">
+            <button onclick="setTheme('amoled')" id="amoled-toggle" class="p-2 bg-neutral-950 border border-neutral-700 rounded-full text-white transition-all hover:scale-110" title="Modo AMOLED">
                 <span>⬛</span>
             </button>
             <button onclick="runCode()" class="bg-[#4cb944] hover:bg-[#3e9a37] text-white px-6 py-2 rounded-full font-bold shadow-md active:scale-95 transition-all">🚩 Ir</button>
