@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Scratch - Imagine, Program, Share</title>
+    <title>Scratch Copia JS - Imagina - Programa - Comparte</title>
     <!-- Blockly Core -->
     <script src="https://unpkg.com/blockly/blockly.min.js"></script>
     <script src="https://unpkg.com/blockly/javascript_compressed"></script>
@@ -39,6 +39,32 @@
             color: #38bdf8;
             border-color: #334155 #334155 #1e293b;
         }
+        .amoled body,
+        .amoled main,
+        .amoled #panel-code,
+        .amoled #panel-costumes,
+        .amoled #panel-sounds,
+        .amoled #console,
+        .amoled .sound-card {
+            background-color: #000000 !important;
+            border-color: #1a1a1a !important;
+        }
+        .amoled .effect-btn,
+        .amoled .paint-tool {
+            background-color: #0a0a0a !important;
+            border-color: #262626 !important;
+            color: #e5e5e5 !important;
+        }
+        .amoled .effect-btn.active {
+            background-color: #4d97ff !important;
+            color: #ffffff !important;
+            border-color: #2563eb !important;
+        }
+        .amoled .tab-active {
+            background-color: #000000 !important;
+            color: #38bdf8 !important;
+            border-color: #1a1a1a #1a1a1a #000000 !important;
+        }
         .tab-inactive {
             background-color: #f1f5f9;
             color: #575e75;
@@ -47,6 +73,128 @@
         .dark .tab-inactive {
             background-color: #0f172a;
             color: #94a3b8;
+        }
+        .amoled .tab-inactive {
+            background-color: #000000 !important;
+            color: #737373 !important;
+            border-color: transparent !important;
+        }
+        .ultra-light .tab-active {
+            background-color: #ffffff !important;
+            color: #93c5fd !important;
+            border-color: #f9fafb #f9fafb #ffffff !important;
+        }
+        .ultra-light .tab-inactive {
+            background-color: #ffffff !important;
+            color: #d1d5db !important;
+            border-color: transparent !important;
+        }
+
+        /* Modo ULTRA CLARO: aclara casi toda la interfaz a #FFFFFF, conservando bloques, categorías, disfraz y burbuja */
+        .ultra-light body,
+        .ultra-light header,
+        .ultra-light main,
+        .ultra-light section,
+        .ultra-light div:not(#blocklyDiv):not(.blocklyToolboxDiv):not(.blocklyFlyout):not(.blocklyBlockCanvas):not(#sprite):not(#speech-bubble),
+        .ultra-light .sound-card,
+        .ultra-light .effect-btn:not(.active),
+        .ultra-light .paint-tool:not(.active) {
+            background-color: #ffffff !important;
+            background-image: none !important;
+            border-color: #fafafa !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+        }
+        .ultra-light :not(#ultra-light-toggle):not(#light-toggle):not(#dark-toggle):not(#amoled-toggle):not(#custom-color-toggle):not(#reset-header-color-toggle):not(#ultra-light-toggle *):not(#light-toggle *):not(#dark-toggle *):not(#amoled-toggle *):not(#custom-color-toggle *):not(#reset-header-color-toggle *):not(.blocklyTreeLabel):not(.blocklyText):not(#speech-bubble) {
+            color: #e5e7eb !important;
+        }
+        .ultra-light header h1 {
+            color: #f3f4f6 !important;
+        }
+        .ultra-light .blocklyMainBackground,
+        .ultra-light .blocklySvg {
+            background-color: #ffffff !important;
+            fill: #ffffff !important;
+        }
+        .ultra-light .blocklyToolboxDiv {
+            background-color: #fcfcfd !important;
+            border-right: 1px solid #f3f4f6 !important;
+        }
+        .ultra-light .blocklyFlyoutBackground {
+            fill: #fcfcfd !important;
+            fill-opacity: 0.98 !important;
+        }
+        .ultra-light .blocklyTreeLabel,
+        .ultra-light .blocklyText {
+            color: #1e293b !important;
+            fill: #1e293b !important;
+        }
+        .ultra-light #speech-bubble {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+            border-color: #575e75 !important;
+            box-shadow: 2px 2px 0 rgba(0,0,0,0.1) !important;
+        }
+        .ultra-light #sprite img,
+        .ultra-light #paint-canvas,
+        .ultra-light #costume-preview,
+        .ultra-light #stage-sprite-img {
+            filter: none !important;
+            opacity: 1 !important;
+        }
+
+        .rainbow-btn {
+            background: linear-gradient(135deg, #ff3b30, #ff9500, #ffcc00, #34c759, #007aff, #5856d6, #af52de);
+        }
+
+        /* Barra superior y paneles en negro puro (#000000) en modo AMOLED */
+        .amoled header,
+        .amoled .dark\:bg-\[\#2563eb\],
+        .amoled .bg-\[\#4d97ff\],
+        .amoled .dark\:bg-slate-900,
+        .amoled .dark\:bg-slate-800 {
+            background-color: #000000 !important;
+            background-image: none !important;
+            border-color: #1a1a1a !important;
+        }
+
+        /* Estilos de Blockly para Modo Oscuro Tradicional y Modo AMOLED */
+        .dark .blocklyMainBackground {
+            fill: #1e293b !important;
+        }
+        .dark .blocklyToolboxDiv {
+            background-color: #0f172a !important;
+            border-right: 1px solid #334155 !important;
+        }
+        .dark .blocklyTreeLabel {
+            color: #e2e8f0 !important;
+        }
+        .dark .blocklyFlyoutBackground {
+            fill: #0f172a !important;
+            fill-opacity: 0.95 !important;
+        }
+
+        .amoled .blocklyMainBackground,
+        .amoled .blocklySvg {
+            background-color: #000000 !important;
+            fill: #000000 !important;
+        }
+        .amoled .blocklyToolboxDiv {
+            background-color: #000000 !important;
+            border-right: 1px solid #1a1a1a !important;
+        }
+        .amoled .blocklyTreeLabel {
+            color: #d4d4d4 !important;
+        }
+        .amoled .blocklyFlyoutBackground {
+            fill: #000000 !important;
+            fill-opacity: 0.95 !important;
+        }
+        .amoled .blocklyScrollbarBackground {
+            fill: #0a0a0a !important;
+        }
+        .amoled .blocklyScrollbarHandle {
+            fill: #262626 !important;
         }
 
         #stage {
@@ -64,6 +212,16 @@
             background-color: #334155;
             border-color: #475569;
             background-image: linear-gradient(to right, #1e293b 1px, transparent 1px), linear-gradient(to bottom, #1e293b 1px, transparent 1px);
+        }
+        .amoled #stage {
+            background-color: #000000 !important;
+            border-color: #000000 !important;
+            background-image: none !important;
+        }
+        .ultra-light #stage {
+            background-color: #ffffff !important;
+            border-color: #f3f4f6 !important;
+            background-image: none !important;
         }
 
         #sprite {
@@ -175,8 +333,24 @@
             <h1 class="text-xl font-black text-white italic tracking-tighter uppercase">Scratch JS</h1>
         </div>
         <div class="flex items-center gap-3">
-            <button onclick="toggleDarkMode()" id="theme-toggle" class="p-2 bg-blue-600 dark:bg-blue-400 rounded-full text-white dark:text-slate-900 transition-all hover:scale-110" title="Cambiar tema">
-                <span id="theme-icon">🌙</span>
+            <button onclick="document.getElementById('header-color-picker').click()" id="custom-color-toggle" class="p-2 rainbow-btn rounded-full text-white shadow-sm transition-all hover:scale-110" title="Color personalizado para la barra superior">
+                <span>🌈</span>
+            </button>
+            <button onclick="resetHeaderColor()" id="reset-header-color-toggle" class="p-2 bg-[#4d97ff] border border-white/60 rounded-full text-white shadow-sm transition-all hover:scale-110" title="Restaurar color azul predeterminado de la barra superior">
+                <span>🔵</span>
+            </button>
+            <input type="color" id="header-color-picker" value="#4d97ff" oninput="setHeaderCustomColor(this.value)" class="hidden">
+            <button onclick="setTheme('ultra-light')" id="ultra-light-toggle" class="p-2 bg-white border border-slate-300 rounded-full text-slate-900 transition-all hover:scale-110" title="Modo ULTRA CLARO (#FFFFFF)">
+                <span>⬜</span>
+            </button>
+            <button onclick="setTheme('light')" id="light-toggle" class="p-2 bg-yellow-400 rounded-full text-slate-900 transition-all hover:scale-110 ring-2 ring-white" title="Modo Claro">
+                <span>☀️</span>
+            </button>
+            <button onclick="setTheme('dark')" id="dark-toggle" class="p-2 bg-slate-800 rounded-full text-white transition-all hover:scale-110" title="Modo Oscuro Tradicional">
+                <span>🌙</span>
+            </button>
+            <button onclick="setTheme('amoled')" id="amoled-toggle" class="p-2 bg-neutral-950 border border-neutral-700 rounded-full text-white transition-all hover:scale-110" title="Modo AMOLED (#000000)">
+                <span>⬛</span>
             </button>
             <button onclick="runCode()" class="bg-[#4cb944] hover:bg-[#3e9a37] text-white px-6 py-2 rounded-full font-bold shadow-md active:scale-95 transition-all">🚩 Ir</button>
             <button onclick="resetStage()" class="bg-[#ff4c4c] hover:bg-[#e63939] text-white px-6 py-2 rounded-full font-bold shadow-md active:scale-95 transition-all">🛑 Parar</button>
@@ -400,21 +574,112 @@
         let currentAudioBuffer = null;
         let activeSource = null;
         let isPaused = false;
-        let isDarkMode = false;
+        let currentTheme = 'light';
 
-        function toggleDarkMode() {
-            isDarkMode = !isDarkMode;
-            const html = document.documentElement;
-            const themeIcon = document.getElementById('theme-icon');
-            if (isDarkMode) {
-                html.classList.add('dark');
-                themeIcon.textContent = '☀️';
-                if (workspace) workspace.setTheme(Blockly.Themes.Dark);
-            } else {
-                html.classList.remove('dark');
-                themeIcon.textContent = '🌙';
-                if (workspace) workspace.setTheme(Blockly.Themes.Classic);
+        const darkBlocklyTheme = Blockly.Theme.defineTheme('darkTheme', {
+            base: Blockly.Themes.Classic,
+            componentStyles: {
+                workspaceBackgroundColour: '#1e293b',
+                toolboxBackgroundColour: '#0f172a',
+                toolboxForegroundColour: '#e2e8f0',
+                flyoutBackgroundColour: '#0f172a',
+                flyoutForegroundColour: '#e2e8f0',
+                flyoutOpacity: 0.95,
+                scrollbarColour: '#334155',
+                insertionMarkerColour: '#38bdf8',
+                insertionMarkerOpacity: 0.4,
+                cursorColour: '#38bdf8'
             }
+        });
+
+        const amoledBlocklyTheme = Blockly.Theme.defineTheme('amoledTheme', {
+            base: Blockly.Themes.Classic,
+            componentStyles: {
+                workspaceBackgroundColour: '#000000',
+                toolboxBackgroundColour: '#000000',
+                toolboxForegroundColour: '#e5e5e5',
+                flyoutBackgroundColour: '#000000',
+                flyoutForegroundColour: '#e5e5e5',
+                flyoutOpacity: 0.95,
+                scrollbarColour: '#1a1a1a',
+                insertionMarkerColour: '#ffffff',
+                insertionMarkerOpacity: 0.4,
+                cursorColour: '#ffffff'
+            }
+        });
+
+        function applyBlocklyTheme(mode) {
+            try {
+                if (typeof Blockly !== 'undefined' && typeof workspace !== 'undefined' && workspace) {
+                    if (mode === 'amoled') {
+                        workspace.setTheme(amoledBlocklyTheme);
+                    } else if (mode === 'dark') {
+                        workspace.setTheme(darkBlocklyTheme);
+                    } else {
+                        workspace.setTheme(Blockly.Themes.Classic);
+                    }
+                }
+            } catch (e) {
+                console.warn("No se pudo aplicar el tema de Blockly:", e);
+            }
+        }
+
+        function setTheme(mode) {
+            currentTheme = mode;
+            const html = document.documentElement;
+            const header = document.querySelector('header');
+            const ultraLightBtn = document.getElementById('ultra-light-toggle');
+            const lightBtn = document.getElementById('light-toggle');
+            const darkBtn = document.getElementById('dark-toggle');
+            const amoledBtn = document.getElementById('amoled-toggle');
+
+            // Limpiar clases y anillos de selección previos
+            html.classList.remove('dark', 'amoled', 'ultra-light');
+            [ultraLightBtn, lightBtn, darkBtn, amoledBtn].forEach(btn => btn.classList.remove('ring-2', 'ring-white', 'ring-blue-500'));
+
+            if (mode === 'ultra-light') {
+                html.classList.add('ultra-light');
+                ultraLightBtn.classList.add('ring-2', 'ring-blue-500');
+                applyBlocklyTheme('light');
+            } else if (mode === 'light') {
+                lightBtn.classList.add('ring-2', 'ring-white');
+                applyBlocklyTheme('light');
+            } else if (mode === 'dark') {
+                html.classList.add('dark');
+                darkBtn.classList.add('ring-2', 'ring-white');
+                applyBlocklyTheme('dark');
+            } else if (mode === 'amoled') {
+                html.classList.add('dark', 'amoled');
+                amoledBtn.classList.add('ring-2', 'ring-white');
+                applyBlocklyTheme('amoled');
+            }
+
+            // Mantener color personalizado de la barra superior si fue elegido (excepto en ultra-light y amoled)
+            if (mode !== 'ultra-light' && mode !== 'amoled' && customHeaderColor) {
+                header.style.setProperty('background-color', customHeaderColor, 'important');
+            } else {
+                header.style.removeProperty('background-color');
+            }
+        }
+
+        let customHeaderColor = null;
+
+        function setHeaderCustomColor(color) {
+            customHeaderColor = color;
+            const header = document.querySelector('header');
+            if (currentTheme !== 'ultra-light' && currentTheme !== 'amoled') {
+                header.style.setProperty('background-color', color, 'important');
+            }
+            document.getElementById('custom-color-toggle').classList.add('ring-2', 'ring-white');
+        }
+
+        function resetHeaderColor() {
+            customHeaderColor = null;
+            const header = document.querySelector('header');
+            const picker = document.getElementById('header-color-picker');
+            if (picker) picker.value = '#4d97ff';
+            header.style.removeProperty('background-color');
+            document.getElementById('custom-color-toggle').classList.remove('ring-2', 'ring-white');
         }
 
         const paintCanvas = document.getElementById('paint-canvas');
