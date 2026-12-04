@@ -98,7 +98,9 @@
         .ultra-light div:not(#blocklyDiv):not(.blocklyToolboxDiv):not(.blocklyFlyout):not(.blocklyBlockCanvas):not(#sprite):not(#speech-bubble),
         .ultra-light .sound-card,
         .ultra-light .effect-btn:not(.active),
-        .ultra-light .paint-tool:not(.active) {
+        .ultra-light .paint-tool:not(.active),
+        .ultra-light #panel-sounds button[onclick*="audio-upload"],
+        .ultra-light #panel-sounds button[onclick*="exportSound"] {
             background-color: #ffffff !important;
             background-image: none !important;
             border-color: #fafafa !important;
@@ -152,7 +154,9 @@
         .amoled .dark\:bg-\[\#2563eb\],
         .amoled .bg-\[\#4d97ff\],
         .amoled .dark\:bg-slate-900,
-        .amoled .dark\:bg-slate-800 {
+        .amoled .dark\:bg-slate-800,
+        .amoled #panel-sounds button[onclick*="audio-upload"],
+        .amoled #panel-sounds button[onclick*="exportSound"] {
             background-color: #000000 !important;
             background-image: none !important;
             border-color: #1a1a1a !important;
